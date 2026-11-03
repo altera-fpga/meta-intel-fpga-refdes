@@ -3,11 +3,14 @@ From: Chang Rebecca Swee Fun <rebecca.swee.fun.chang@intel.com>
 Date: Sun, 12 Sep 2021 14:00:16 +0800
 Subject: [PATCH] Downgrade a couple of warnings to debug
 
-If a package still ships only a SysV init script or if a service file or
-tmpfile uses /var/run, downgrade those messages to debug. We can use
-lintian to detect those issues.
-For service files and tmpfiles in /etc, keep the warning, as those files
-are typically added locally and aren't checked by lintian.
+If a service file or tmpfile uses /var/run, downgrade those messages to
+debug when the snippet is not under /etc. We can use lintian to detect
+those issues. For files in /etc, keep the warning, as those files are
+typically added locally and aren't checked by lintian.
+
+The former SysV-generator hunk was dropped: systemd 261 removed
+src/sysv-generator/, so that part no longer applies. Patch context
+refreshed for systemd 261.3.
 
 Closes: #981407
 
@@ -16,24 +19,18 @@ Upstream-Status: Pending
 Signed-off-by: Michael Biebl <biebl@debian.org>
 Signed-off-by: Chang Rebecca Swee Fun <rebecca.swee.fun.chang@intel.com>
 ---
- src/core/load-fragment.c            | 4 +++-
- src/sysv-generator/sysv-generator.c | 2 +-
- src/tmpfiles/tmpfiles.c             | 4 +++-
- 3 files changed, 7 insertions(+), 3 deletions(-)
-
 diff --git a/src/core/load-fragment.c b/src/core/load-fragment.c
-index 2e066315a1..80f450cd81 100644
 --- a/src/core/load-fragment.c
 +++ b/src/core/load-fragment.c
-@@ -581,6 +581,7 @@ static int patch_var_run(
+@@ -568,6 +568,7 @@
  
          const char *e;
          char *z;
 +        int log_level;
  
-         e = path_startswith(*path, "/var/run/");
-         if (!e)
-@@ -590,7 +591,8 @@ static int patch_var_run(
+         assert(path);
+ 
+@@ -579,7 +580,8 @@
          if (!z)
                  return log_oom();
  
@@ -43,24 +40,10 @@ index 2e066315a1..80f450cd81 100644
                     "%s= references a path below legacy directory /var/run/, updating %s → %s; "
                     "please update the unit file accordingly.", lvalue, *path, z);
  
-diff --git a/src/sysv-generator/sysv-generator.c b/src/sysv-generator/sysv-generator.c
-index f3b447095a..997b53ef6f 100644
---- a/src/sysv-generator/sysv-generator.c
-+++ b/src/sysv-generator/sysv-generator.c
-@@ -762,7 +762,7 @@ static int enumerate_sysv(const LookupPaths *lp, Hashmap *all_services) {
-                         if (!fpath)
-                                 return log_oom();
- 
--                        log_struct(LOG_WARNING,
-+                        log_struct(LOG_DEBUG,
-                                    LOG_MESSAGE("SysV service '%s' lacks a native systemd unit file, "
-                                                "automatically generating a unit file for compatibility.\n"
-                                                "Please update package to include a native systemd unit file.\n"
 diff --git a/src/tmpfiles/tmpfiles.c b/src/tmpfiles/tmpfiles.c
-index 0cacae84e7..596a74c4c2 100644
 --- a/src/tmpfiles/tmpfiles.c
 +++ b/src/tmpfiles/tmpfiles.c
-@@ -3431,6 +3431,7 @@ static int specifier_expansion_from_arg(const Specifier *specifier_table, Item *
+@@ -3736,6 +3736,7 @@
  static int patch_var_run(const char *fname, unsigned line, char **path) {
          const char *k;
          char *n;
@@ -68,7 +51,7 @@ index 0cacae84e7..596a74c4c2 100644
  
          assert(path);
          assert(*path);
-@@ -3459,7 +3460,8 @@ static int patch_var_run(const char *fname, unsigned line, char **path) {
+@@ -3764,7 +3765,8 @@
           * automatically, hence there's no immediate need for action by the user. However, in the interest of
           * making things less confusing to the user, let's still inform the user that these snippets should
           * really be updated. */
@@ -80,4 +63,3 @@ index 0cacae84e7..596a74c4c2 100644
  
 -- 
 2.25.1
-
