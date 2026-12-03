@@ -134,7 +134,7 @@ SRC_URI[stratix10_htile_pr_persona0.sha256sum] = "fca1cc3976636e6337f0861fd445a3
 SRC_URI[stratix10_htile_pr_persona1.sha256sum] = "b77cd84626b40ab0f879e9393afc12cf52f6549492a5fb3e1c27c14aff996230"
 
 SRC_URI[arria10_gsrd_core.sha256sum] = "e58ac9cd020f288126ba9aaf0f90c6a340abcca7922d5352541fca3903f12a3a"
-SRC_URI[arria10_gsrd_periph.sha256sum] = "e58ac9cd020f288126ba9aaf0f90c6a340abcca7922d5352541fca3903f12a3a"
+SRC_URI[arria10_gsrd_periph.sha256sum] = "c67a28df100395b7a1a4954413ed48247bc157e6e761b2a0cfa3c286c86cd1d6"
 SRC_URI[arria10_gsrd_hps_xml.sha256sum] = "d7253d2860450491a79119ffb560a4a1175f4aa7e3e47fa99f93ede1f6af6be1"
 SRC_URI[arria10_nand_core.sha256sum] = "f7dd315741c28af5e0ae10df9bb04b0c2534921fcdce5f0f9069cdee8ae384c5"
 SRC_URI[arria10_nand_periph.sha256sum] = "0e8c6e3fd4e211eb278d1b24bc6c6569e5fcc786d28730e8fb53fc4aef45b656"
